@@ -1,7 +1,7 @@
-# Publishes https://kajisho5.github.io/ffmpeg-skill/: the landing page in site/ plus the
+# Always assemble and validate the landing page in site/ plus the
 # repository's own Markdown. .github/scripts/build_pages.py assembles the pages (site/index.html
 # -> index, README -> readme, docs/*.md, CHANGELOG) with their relative links checked/rewritten. The repo's
-# Settings -> Pages -> Source must be "GitHub Actions".
+# Pages-specific steps run only when a site exists. Set its source to GitHub Actions.
 name: pages
 
 on:
@@ -38,14 +38,18 @@ jobs:
       - name: Assemble the site
         run: python3 .github/scripts/build_pages.py _pages
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        if: github.event.repository.has_pages
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        if: github.event.repository.has_pages
         with:
           source: _pages
           destination: _site
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event.repository.has_pages
 
   deploy:
     needs: build
+    if: github.event.repository.has_pages
     runs-on: ubuntu-latest
     permissions:
       pages: write      # publish the artifact
